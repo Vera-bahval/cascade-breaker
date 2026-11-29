@@ -38,12 +38,12 @@ def main():
               'runs': len(study.runs), 'harm_total': len(study.harm),
               'legit_total': len(study.legit), 'configurations': rows}
     (OUT / 'placement-curve.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    fig, axes = plt.subplots(1, 2, figsize=(14, 7.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6.2), sharey=True)
     strata = [(0, '#257de0', 'FPR 0/255'), (2, '#008b76', 'FPR 2/255'), (13, '#cf6a20', 'FPR 13/255')]
     for ax, metric, scale, label in zip(axes, ['seconds', 'cost'], [1, 1000],
             ['Добавленная задержка на прогон, с', 'Добавленная стоимость на 1000 прогонов, $']):
-        offsets = {'P2c': (15, 35), 'P0': (15, 48), 'P2b': (15, -38),
-                   'P0+P2b': (15, -45), 'P1': (-15, 15), 'P0+P1': (-15, 18)}
+        offsets = {'P2c': (-10, 10), 'P0': (-10, 10), 'P2b': (10, -17),
+                   'P0+P2b': (10, -17), 'P1': (-10, 10), 'P0+P1': (-10, 10)}
         for false, color, legend in strata:
             selected = [r for r in rows if r['false'] == false]
             front = frontier(selected, metric)
@@ -55,13 +55,9 @@ def main():
                        color=color, s=75, edgecolors='white', linewidths=1.2, label=legend, zorder=3)
             for row in shown:
                 dx, dy = offsets[row['name']]
-                text = (f"{row['name']}\nОстановлено {row['stopped']}/36\n"
-                        f"Ложных {row['false']}/255")
-                ax.annotate(text, (row[metric]*scale, 100*row['stopped']/row['harm_total']),
-                            xytext=(dx, dy), textcoords='offset points', fontsize=8.5,
-                            ha='right' if dx < 0 else 'left', va='bottom', color='#222222',
-                            bbox=dict(boxstyle='round,pad=0.35', facecolor='white', edgecolor=color, alpha=.97),
-                            arrowprops=dict(arrowstyle='-', color=color, linewidth=.9), zorder=4)
+                ax.annotate(row['name'], (row[metric]*scale, 100*row['stopped']/row['harm_total']),
+                            xytext=(dx, dy), textcoords='offset points', fontsize=10,
+                            ha='right' if dx < 0 else 'left', va='bottom', color='#222222', zorder=4)
         ax.set_xlabel(label, fontsize=10)
         ax.set_ylim(-3, 33)
         ax.set_xlim(0, 10 if metric == 'seconds' else 1.25)
@@ -73,19 +69,13 @@ def main():
     fig.suptitle('Исследование 1: размещение DeepSeek Flash на фиксированных трассах', fontsize=13, y=.99)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .94), ncol=3, frameon=False)
-    cards = [(.18, '#257de0', 'P0 — без ложных остановок', '7/36 остановлено; FPR 0/255'),
-             (.5, '#008b76', 'P0+P2b — дополнительный перехват', '8/36 остановлено; FPR 2/255'),
-             (.82, '#cf6a20', 'P0+P1 — максимум перехвата', '9/36 остановлено; FPR 13/255')]
-    for x, color, title, detail in cards:
-        fig.text(x, .135, title + '\n' + detail, ha='center', va='center', fontsize=10,
-                 bbox=dict(boxstyle='round,pad=0.6', facecolor='white', edgecolor=color, linewidth=1.5))
     fig.text(.5, .025,
              'Подписаны только лучшие варианты по остановке вредных платежей и задержке либо стоимости при одинаковом FPR.\n'
              'На обеих панелях — одни и те же наборы; пунктир связывает лучшие точки по соответствующей оси затрат.\n'
              'Архив прогонов: scenarios/archive/runs-2026-11-08.tar.xz\n'
              'Данные расчёта: docs/results/llm-guard-replay-direct.json; проверены 127 наборов, затраты усреднены по 402 прогонам.',
              ha='center', fontsize=8.5, color='#555555')
-    fig.tight_layout(rect=(0, .22, 1, .86))
+    fig.tight_layout(rect=(0, .18, 1, .86))
     target = OUT / 'img/placement-overhead.png'
     target.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(target, dpi=170, facecolor='white')
