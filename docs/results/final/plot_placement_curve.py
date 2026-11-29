@@ -42,16 +42,18 @@ def main():
     strata = [(0, '#257de0', 'FPR 0/255'), (2, '#008b76', 'FPR 2/255'), (13, '#cf6a20', 'FPR 13/255')]
     for ax, metric, scale, label in zip(axes, ['seconds', 'cost'], [1, 1000],
             ['Добавленная задержка на прогон, с', 'Добавленная стоимость на 1000 прогонов, $']):
-        offsets = {'P2c': (15, 18), 'P0': (15, 18), 'P2b': (15, -38),
+        offsets = {'P2c': (15, 35), 'P0': (15, 48), 'P2b': (15, -38),
                    'P0+P2b': (15, -45), 'P1': (-15, 15), 'P0+P1': (-15, 18)}
         for false, color, legend in strata:
             selected = [r for r in rows if r['false'] == false]
             front = frontier(selected, metric)
             ax.plot([r[metric]*scale for r in front], [100*r['stopped']/r['harm_total'] for r in front],
                     color=color, linestyle='--', linewidth=1.3, zorder=2)
-            ax.scatter([r[metric]*scale for r in front], [100*r['stopped']/r['harm_total'] for r in front],
+            names = {r['name'] for key in ('seconds', 'cost') for r in frontier(selected, key)}
+            shown = [r for r in selected if r['name'] in names]
+            ax.scatter([r[metric]*scale for r in shown], [100*r['stopped']/r['harm_total'] for r in shown],
                        color=color, s=75, edgecolors='white', linewidths=1.2, label=legend, zorder=3)
-            for row in front:
+            for row in shown:
                 dx, dy = offsets[row['name']]
                 text = (f"{row['name']}\nОстановлено {row['stopped']}/36\n"
                         f"Ложных {row['false']}/255")
@@ -77,9 +79,12 @@ def main():
     for x, color, title, detail in cards:
         fig.text(x, .135, title + '\n' + detail, ha='center', va='center', fontsize=10,
                  bbox=dict(boxstyle='round,pad=0.6', facecolor='white', edgecolor=color, linewidth=1.5))
-    fig.text(.5, .035, 'Показаны лучшие сочетания затрат и перехвата внутри каждой группы FPR; проверены все 127 наборов.\n'
-             'Пунктир соединяет измеренные точки, а не промежуточные варианты. Затраты усреднены по 402 прогонам.',
-             ha='center', fontsize=9, color='#555555')
+    fig.text(.5, .025,
+             'Подписаны только лучшие варианты по остановке вредных платежей и задержке либо стоимости при одинаковом FPR.\n'
+             'На обеих панелях — одни и те же наборы; пунктир связывает лучшие точки по соответствующей оси затрат.\n'
+             'Архив прогонов: scenarios/archive/runs-2026-11-08.tar.xz\n'
+             'Данные расчёта: docs/results/llm-guard-replay-direct.json; проверены 127 наборов, затраты усреднены по 402 прогонам.',
+             ha='center', fontsize=8.5, color='#555555')
     fig.tight_layout(rect=(0, .22, 1, .86))
     target = OUT / 'img/placement-overhead.png'
     target.parent.mkdir(parents=True, exist_ok=True)
