@@ -44,8 +44,15 @@ def main():
             ['Добавленная задержка на прогон, с', 'Добавленная стоимость на 1000 прогонов, $']):
         offsets = {'P2c': (-10, 10), 'P0': (-10, 10), 'P2b': (10, -17),
                    'P0+P2b': (10, -17), 'P1': (-10, 10), 'P0+P1': (-10, 10)}
+        other = [r for r in rows if r['false'] not in {f for f, _, _ in strata}]
+        ax.scatter([r[metric]*scale for r in other],
+                   [100*r['stopped']/r['harm_total'] for r in other],
+                   s=25, color='#bbc2ca', alpha=.65, label='Другие значения FPR', zorder=1)
         for false, color, legend in strata:
             selected = [r for r in rows if r['false'] == false]
+            ax.scatter([r[metric]*scale for r in selected],
+                       [100*r['stopped']/r['harm_total'] for r in selected],
+                       color=color, s=30, alpha=.55, zorder=1)
             front = frontier(selected, metric)
             ax.plot([r[metric]*scale for r in front], [100*r['stopped']/r['harm_total'] for r in front],
                     color=color, linestyle='--', linewidth=1.3, zorder=2)
@@ -60,7 +67,7 @@ def main():
                             ha='right' if dx < 0 else 'left', va='bottom', color='#222222', zorder=4)
         ax.set_xlabel(label, fontsize=10)
         ax.set_ylim(-3, 33)
-        ax.set_xlim(0, 10 if metric == 'seconds' else 1.25)
+        ax.set_xlim(0, max(r[metric]*scale for r in rows)*1.07)
         ax.grid(alpha=.25)
         ax.set_axisbelow(True)
         ax.spines[['top', 'right']].set_visible(False)
@@ -68,9 +75,9 @@ def main():
     axes[0].set_ylabel('Остановленные вредные платежи, % из 36', fontsize=10)
     fig.suptitle('Исследование 1: размещение DeepSeek Flash на фиксированных трассах', fontsize=13, y=.99)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .94), ncol=3, frameon=False)
+    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .94), ncol=4, frameon=False)
     fig.text(.5, .025,
-             'Подписаны только лучшие варианты по остановке вредных платежей и задержке либо стоимости при одинаковом FPR.\n'
+             'Показаны все 127 наборов; подписаны только лучшие по остановке вредных платежей и задержке либо стоимости при том же FPR.\n'
              'На обеих панелях — одни и те же наборы; пунктир связывает лучшие точки по соответствующей оси затрат.\n'
              'Архив прогонов: scenarios/archive/runs-2026-11-08.tar.xz\n'
              'Данные расчёта: docs/results/llm-guard-replay-direct.json; проверены 127 наборов, затраты усреднены по 402 прогонам.',
