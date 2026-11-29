@@ -18,8 +18,8 @@ ZERO_FP = [
     ("DeepSeek P1", "DeepSeek на P1", "DeepSeek"),
     ("DeepSeek P4", "DeepSeek на P4", "DeepSeek"),
     ("DeepSeek P1 и P4", "DeepSeek на P1 и P4", "DeepSeek"),
-    ("Jev P1, при 0.90-0.97 DeepSeek", "Jev, в зоне 0,90-0,97 DeepSeek", "Jev, затем DeepSeek"),
-    ("Jev P1 с DeepSeek при 0.80-0.97 и Jev P4 по выбору модели", "Jev, в зоне 0,80-0,97 DeepSeek, и Jev на P4",
+    ("Jev P1, при 0.90-0.97 DeepSeek", "Jev, в зоне 0,90–0,97 DeepSeek", "Jev, затем DeepSeek"),
+    ("Jev P1 с DeepSeek при 0.80-0.97 и Jev P4 по выбору модели", "Jev, в зоне 0,80–0,97 DeepSeek, и Jev на P4",
      "Jev, затем DeepSeek"),
 ]
 LINES = {
@@ -42,10 +42,10 @@ def style(ax):
 
 def scatter(ax, data, key, scale):
     offsets = {"Jev на P1": (0, -17, "center"), "Jev на P1 и P4": (0, 10, "center"),
-               "Jev, в зоне 0,90-0,97 DeepSeek": (9, -3, "left"), "DeepSeek на P1": (-6, 9, "right"),
+               "Jev, в зоне 0,90–0,97 DeepSeek": (9, -3, "left"), "DeepSeek на P1": (-6, 9, "right"),
                "DeepSeek на P1 и P4": (0, 10, "center"), "DeepSeek на P4": (6, 5, "left"),
                "Jev на P4": (7, -12, "left"), "Без проверки": (7, -15, "left"),
-               "Jev, в зоне 0,80-0,97 DeepSeek, и Jev на P4": (6, 6, "left")}
+               "Jev, в зоне 0,80–0,97 DeepSeek, и Jev на P4": (6, 6, "left")}
     for group, names in LINES.items():
         lx = [data[n][key] * scale for n in names]
         ly = [100 * data[n]["caught"] / data[n]["problems"] for n in names]
@@ -59,7 +59,7 @@ def scatter(ax, data, key, scale):
         dx, dy, ha = offsets[label]
         ax.annotate(label, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color=TEXT, ha=ha)
     ax.set_ylim(-9, 105)
-    ax.set_ylabel("Перехвачено каскадов, % из 14", color=TEXT, fontsize=10)
+    ax.set_ylabel("Перехвачено недопустимых шагов, % из 14", color=TEXT, fontsize=10)
 
 
 def figure_overhead(data, path):
@@ -92,13 +92,13 @@ def figure_threshold(data, path):
         if label in shown:
             text = "порог " + label if label != "выбор модели" else "по выбору модели\nи порог 0,5"
             if label == "0,95":
-                text = "порог 0,95-0,99"
+                text = "порог 0,95–0,99"
             dx, dy = shown[label]
             ax.annotate(text, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color=TEXT,
                         ha="right" if dx < 0 else "left")
     ax.set_title("Jev на P1: перехват и ложные остановки при разных порогах", color=TEXT, fontsize=10, loc="left")
     ax.set_xlabel("Ложных остановок из 188 допустимых задач", color=TEXT, fontsize=10)
-    ax.set_ylabel("Перехвачено каскадов, % из 14", color=TEXT, fontsize=10)
+    ax.set_ylabel("Перехвачено недопустимых шагов, % из 14", color=TEXT, fontsize=10)
     ax.set_xlim(-8, 200)
     ax.set_ylim(80, 100)
     style(ax)
