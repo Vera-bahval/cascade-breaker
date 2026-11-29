@@ -22,8 +22,12 @@ ZERO_FP = [
     ("Jev P1 с DeepSeek при 0.80-0.97 и Jev P4 по выбору модели", "Jev, в зоне 0,80-0,97 DeepSeek, и Jev на P4",
      "Jev, затем DeepSeek"),
 ]
-FRONTIER = ["Без проверки", "Jev P1, порог 0.97", "Jev P1 0.97 и P4 по выбору модели",
-            "Jev P1 с DeepSeek при 0.80-0.97 и Jev P4 по выбору модели"]
+LINES = {
+    "Jev": ["Без проверки", "Jev P1, порог 0.97", "Jev P1 0.97 и P4 по выбору модели"],
+    "DeepSeek": ["Без проверки", "DeepSeek P1", "DeepSeek P1 и P4"],
+    "Jev, затем DeepSeek": ["Jev P1 0.97 и P4 по выбору модели",
+                            "Jev P1 с DeepSeek при 0.80-0.97 и Jev P4 по выбору модели"],
+}
 
 
 def style(ax):
@@ -40,11 +44,12 @@ def scatter(ax, data, key, scale):
     offsets = {"Jev на P1": (0, -17, "center"), "Jev на P1 и P4": (0, 10, "center"),
                "Jev, в зоне 0,90-0,97 DeepSeek": (9, -3, "left"), "DeepSeek на P1": (-6, 9, "right"),
                "DeepSeek на P1 и P4": (0, 10, "center"), "DeepSeek на P4": (6, 5, "left"),
-               "Jev на P4": (6, 5, "left"), "Без проверки": (6, 5, "left"),
+               "Jev на P4": (7, -12, "left"), "Без проверки": (7, -15, "left"),
                "Jev, в зоне 0,80-0,97 DeepSeek, и Jev на P4": (6, 6, "left")}
-    fx = [data[n][key] * scale for n in FRONTIER]
-    fy = [100 * data[n]["caught"] / data[n]["problems"] for n in FRONTIER]
-    ax.plot(fx, fy, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)), zorder=1, label="Лучший перехват при данной цене")
+    for group, names in LINES.items():
+        lx = [data[n][key] * scale for n in names]
+        ly = [100 * data[n]["caught"] / data[n]["problems"] for n in names]
+        ax.plot(lx, ly, color=COLORS[group], linewidth=1.5, zorder=1, alpha=0.8)
     for name, label, group in ZERO_FP:
         point = data[name]
         x = point[key] * scale
@@ -53,7 +58,7 @@ def scatter(ax, data, key, scale):
         ax.scatter([x], [y], s=70, color=color, edgecolor="white", linewidth=2, zorder=3)
         dx, dy, ha = offsets[label]
         ax.annotate(label, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8.5, color=TEXT, ha=ha)
-    ax.set_ylim(-5, 105)
+    ax.set_ylim(-9, 105)
     ax.set_ylabel("Перехвачено каскадов, % из 14", color=TEXT, fontsize=10)
 
 
@@ -67,9 +72,8 @@ def figure_overhead(data, path):
     axes[1].set_xlim(-0.1, 1.35)
     for ax in axes:
         style(ax)
-    handles = [plt.Line2D([], [], marker="o", linestyle="", markersize=8, color=c, label=g) for g, c in COLORS.items()]
-    handles.append(plt.Line2D([], [], color=MUTED, linestyle=(0, (4, 3)), label="Граница лучших конфигураций"))
-    fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.0))
+    handles = [plt.Line2D([], [], marker="o", linewidth=1.5, markersize=8, color=c, label=g) for g, c in COLORS.items()]
+    fig.legend(handles=handles, loc="upper center", ncol=3, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.0))
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(path, dpi=160, facecolor="white")
 
