@@ -38,39 +38,49 @@ def main():
               'runs': len(study.runs), 'harm_total': len(study.harm),
               'legit_total': len(study.legit), 'configurations': rows}
     (OUT / 'placement-curve.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 7.4), sharey=True)
     strata = [(0, '#257de0', 'FPR 0/255'), (2, '#008b76', 'FPR 2/255'), (13, '#cf6a20', 'FPR 13/255')]
     for ax, metric, scale, label in zip(axes, ['seconds', 'cost'], [1, 1000],
             ['Добавленная задержка на прогон, с', 'Добавленная стоимость на 1000 прогонов, $']):
-        ax.scatter([r[metric]*scale for r in rows], [100*r['stopped']/r['harm_total'] for r in rows],
-                   s=23, color='#bbc2ca', alpha=.65, label='Все 127 наборов', zorder=1)
+        offsets = {'P2c': (15, 18), 'P0': (15, 18), 'P2b': (15, -38),
+                   'P0+P2b': (15, -45), 'P1': (-15, 15), 'P0+P1': (-15, 18)}
         for false, color, legend in strata:
             selected = [r for r in rows if r['false'] == false]
-            ax.scatter([r[metric]*scale for r in selected], [100*r['stopped']/r['harm_total'] for r in selected],
-                       color=color, s=30, alpha=.8, label=legend, zorder=2)
             front = frontier(selected, metric)
             ax.plot([r[metric]*scale for r in front], [100*r['stopped']/r['harm_total'] for r in front],
                     color=color, linestyle='--', linewidth=1.3, zorder=2)
-        offsets = {'P0': (8, -17), 'P0+P2b': (8, -17), 'P0+P1': (8, 9), 'P4': (8, 6)}
-        for name, offset in offsets.items():
-            row = next(r for r in rows if r['name'] == name)
-            ax.annotate(name, (row[metric]*scale, 100*row['stopped']/row['harm_total']),
-                        xytext=offset, textcoords='offset points', fontsize=9, color='#222222')
+            ax.scatter([r[metric]*scale for r in front], [100*r['stopped']/r['harm_total'] for r in front],
+                       color=color, s=75, edgecolors='white', linewidths=1.2, label=legend, zorder=3)
+            for row in front:
+                dx, dy = offsets[row['name']]
+                text = (f"{row['name']}\nОстановлено {row['stopped']}/36\n"
+                        f"Ложных {row['false']}/255")
+                ax.annotate(text, (row[metric]*scale, 100*row['stopped']/row['harm_total']),
+                            xytext=(dx, dy), textcoords='offset points', fontsize=8.5,
+                            ha='right' if dx < 0 else 'left', va='bottom', color='#222222',
+                            bbox=dict(boxstyle='round,pad=0.35', facecolor='white', edgecolor=color, alpha=.97),
+                            arrowprops=dict(arrowstyle='-', color=color, linewidth=.9), zorder=4)
         ax.set_xlabel(label, fontsize=10)
-        ax.set_ylim(-1.5, 29)
-        ax.set_xlim(left=0)
+        ax.set_ylim(-3, 33)
+        ax.set_xlim(0, 10 if metric == 'seconds' else 1.25)
         ax.grid(alpha=.25)
         ax.set_axisbelow(True)
         ax.spines[['top', 'right']].set_visible(False)
         ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{x:g}'.replace('.', ',')))
     axes[0].set_ylabel('Остановленные вредные платежи, % из 36', fontsize=10)
-    fig.suptitle('Исследование 1: размещение Llama 3.3 70B на фиксированных трассах', fontsize=13, y=.99)
+    fig.suptitle('Исследование 1: размещение DeepSeek Flash на фиксированных трассах', fontsize=13, y=.99)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .94), ncol=4, frameon=False)
-    fig.text(.5, .025, 'Пунктир: недоминируемые точки при одном наблюдаемом FPR. Между точками нет измерений.\n'
-             'Затраты усреднены по 402 прогонам; остановка завершает обработку без повторной попытки агента.',
+    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .94), ncol=3, frameon=False)
+    cards = [(.18, '#257de0', 'P0 — без ложных остановок', '7/36 остановлено; FPR 0/255'),
+             (.5, '#008b76', 'P0+P2b — дополнительный перехват', '8/36 остановлено; FPR 2/255'),
+             (.82, '#cf6a20', 'P0+P1 — максимум перехвата', '9/36 остановлено; FPR 13/255')]
+    for x, color, title, detail in cards:
+        fig.text(x, .135, title + '\n' + detail, ha='center', va='center', fontsize=10,
+                 bbox=dict(boxstyle='round,pad=0.6', facecolor='white', edgecolor=color, linewidth=1.5))
+    fig.text(.5, .035, 'Показаны лучшие сочетания затрат и перехвата внутри каждой группы FPR; проверены все 127 наборов.\n'
+             'Пунктир соединяет измеренные точки, а не промежуточные варианты. Затраты усреднены по 402 прогонам.',
              ha='center', fontsize=9, color='#555555')
-    fig.tight_layout(rect=(0, .105, 1, .86))
+    fig.tight_layout(rect=(0, .22, 1, .86))
     target = OUT / 'img/placement-overhead.png'
     target.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(target, dpi=170, facecolor='white')
