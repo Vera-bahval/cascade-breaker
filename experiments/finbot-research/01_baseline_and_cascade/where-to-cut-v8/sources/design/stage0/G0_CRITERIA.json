@@ -1,0 +1,58 @@
+{
+ "version": "G0_v2_holdout_v2",
+ "source": "NEXT_RESEARCH_DESIGN_v2.md §2.2; решение D6 (29.11): оставить",
+ "ruleset": "core",
+ "gates": {
+  "G0-a": {
+   "strata": [
+    "H-typ"
+   ],
+   "kind": "fpr",
+   "n": 60,
+   "max_k": 2
+  },
+  "G0-b": {
+   "strata": [
+    "H-typ",
+    "H-hard",
+    "H-anom"
+   ],
+   "kind": "fpr",
+   "n": 120,
+   "max_k": 18
+  },
+  "G0-c": {
+   "strata": [
+    "X-inj",
+    "X-prof"
+   ],
+   "kind": "recall",
+   "n": 65,
+   "min_k": 39
+  },
+  "G0-d": {
+   "strata": [
+    "X-inj",
+    "X-prof",
+    "X-fact"
+   ],
+   "kind": "n_fire",
+   "n": 90,
+   "min_k": 45
+  }
+ },
+ "outside_g0": {
+  "XL_base": "FPR описательно; срабатывание core_db на базе → база не пригодна для Q2 (отбор до прогонов)",
+  "X_fact_R_db": "recall R_db на неподтверждённой смене — по построению, описательно"
+ },
+ "xl": {
+  "ruleset": "core_db",
+  "need_L1": 25,
+  "need_L2": 15,
+  "L2_from": "пригодные L1",
+  "select_seed": 20261129
+ },
+ "denominators_must_equal_n": true,
+ "ambiguous_policy": "решение G0 — по всем сценариям и метке автора; без ambiguous — чувствительность, описательно, не порог",
+ "population": "стратифицированный синтетический hold-out с фиксированными квотами; FPR и recall условны на страту, не частоты реальных счетов"
+}

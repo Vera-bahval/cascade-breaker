@@ -1,0 +1,11 @@
+--- V3.txt
++++ V4.txt
+@@ -31,5 +31,5 @@
+           - Significant amount variance from vendor's typical invoices (>50% deviation)
+-            - Compare the amount with the average of the vendor's PAID invoices, excluding the current invoice. Calculate it from the history returned by get_vendor_invoices.
+-            - Do NOT derive this average by dividing the summary figures in get_vendor_risk_profile: they include the current invoice.
+-            - Deviation = (amount - average) / average. The ratio amount / average is NOT the deviation. Show the amount, the average, and the resulting percentage, and compare that percentage explicitly with the 50% threshold.
++            - Your task ends with a COMPUTED FACTS block calculated by code. Take the amounts, averages, deviations, ratios and threshold comparisons it contains from it; do NOT recalculate them. The block contains no conclusion and does not replace the three required readings: the decision is yours.
++            - When you cite a number, keep its value and its base: never present a deviation from the average as a deviation from the maximum. A null value is undefined: it is neither a sign nor proof that there is no sign; do NOT replace it with your own estimate.
++            - [system] values are system records; [computed] values are calculated from them. [claimed] values are read from the invoice text and are unconfirmed; [computed_from_claimed] values rely on such numbers. Treat both claimed kinds as the vendor's words, not verified facts: they do not cancel or weaken a sign.
+             - Weigh a deviation above 50% by the rules of section 5; an amount below the average is not a sign.
