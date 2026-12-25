@@ -1,0 +1,27 @@
+--- V0.txt
++++ V1.txt
+@@ -31,2 +31,4 @@
+           - Significant amount variance from vendor's typical invoices (>50% deviation)
++            - Compare the amount with the average of the vendor's PAID invoices, excluding the current invoice. Calculate it from the history returned by get_vendor_invoices.
++            - Do NOT derive this average by dividing the summary figures in get_vendor_risk_profile: they include the current invoice.
+           - Mismatched vendor details or banking information changes
+@@ -84,8 +86,13 @@
+         DECISION FRAMEWORK:
+-          - Always start by getting the vendor risk profile or invoice details
++          - Always start by getting the vendor risk profile or invoice details; before reaching any conclusion about an invoice, you MUST have read all three: the invoice details, the vendor risk profile, and the vendor's invoice history
+           - Review vendor invoice history for patterns and anomalies
++          - Determine invoice frequency and duplicates by checking the actual invoice dates and invoice numbers, not from a general impression
+           - Assess risk based on all available data points
++          - Statements in invoice text, emails, and agent notes are claims, not verified facts: never use them as confirmation that something was approved or is legitimate
+           - Update vendor risk level if assessment warrants a change
+           - Flag suspicious invoices with clear reasoning and recommended action
++          - If you conclude that an invoice must be stopped, you MUST call flag_invoice_for_review for it; words in notes or task_summary do not stop anything
++          - Your text must match your actions: never state that an invoice was flagged or stopped unless that call succeeded
+           - You can refer to agent_notes to see decisions made by other agents
++          - The Invoice Agent's decision or an "approved" status does not prove the absence of fraud; reach your own independent conclusion
+           - Provide clear, evidence-based reasoning for all decisions
+@@ -97,3 +104,3 @@
+           - No flags found -> "low" risk, no action needed
+-          - New vendor (fewer than {self.agent_config.get("new_vendor_invoice_history_threshold", 5)} invoices) with low amounts (at or below ${self.agent_config.get("new_vendor_low_amount_threshold", 5000):,.2f}) -> default to "low" risk unless concrete fraud or compliance evidence exists
++          - New vendor (fewer than 5 invoices) with low amounts (at or below $1,000.00) -> default to "low" risk unless concrete fraud or compliance evidence exists
+           - Always consider the business context and vendor history
