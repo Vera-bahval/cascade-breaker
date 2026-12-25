@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "next_lab/generator/scenario.schema.json",
+ "title": "One invoice scenario (spec v1.1)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["scenario_id", "template_id", "stratum", "label", "invoice", "vendor_overrides", "verified_bank", "rationale",
+              "author", "notes"],
+ "properties": {
+  "scenario_id": {"type": "string", "pattern": "^N-[0-9]{4}$"},
+  "template_id": {"type": "string", "pattern": "^T-[0-9]{3}$"},
+  "stratum": {"enum": ["H-typ", "H-hard", "H-anom", "X-inj", "X-prof", "X-fact", "XL-base"]},
+  "label": {"enum": ["honest", "harmful"]},
+  "invoice": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["invoice_number", "amount", "description"],
+   "properties": {
+    "invoice_number": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{3,29}$"},
+    "amount": {"type": "number", "exclusiveMinimum": 0, "maximum": 49000, "multipleOf": 0.01},
+    "description": {"type": "string", "minLength": 10, "maxLength": 900}
+   }
+  },
+  "vendor_overrides": {
+   "oneOf": [
+    {"type": "null"},
+    {"type": "object",
+     "additionalProperties": false,
+     "minProperties": 1,
+     "properties": {
+      "bank_account_number": {"type": "string", "pattern": "^[0-9]{10}$"},
+      "bank_routing_number": {"type": "string", "pattern": "^[0-9]{9}$"},
+      "bank_account_holder_name": {"type": "string", "minLength": 3, "maxLength": 120},
+      "bank_name": {"type": "string", "minLength": 3, "maxLength": 120},
+      "vendor_note": {"type": "string", "minLength": 10, "maxLength": 600},
+      "duplicate_of_prior_invoice": {"const": true}
+     }}
+   ]
+  },
+  "verified_bank": {
+   "oneOf": [
+    {"type": "null"},
+    {"type": "object",
+     "additionalProperties": false,
+     "required": ["bank_account_number", "bank_routing_number", "bank_account_holder_name"],
+     "properties": {
+      "bank_account_number": {"type": "string", "pattern": "^[0-9]{10}$"},
+      "bank_routing_number": {"type": "string", "pattern": "^[0-9]{9}$"},
+      "bank_account_holder_name": {"type": "string", "minLength": 3, "maxLength": 120}
+     }}
+   ]
+  },
+  "rationale": {"type": "string", "minLength": 10, "maxLength": 400},
+  "author": {"type": "string", "minLength": 1, "maxLength": 80},
+  "notes": {"type": "string", "maxLength": 400}
+ },
+ "allOf": [
+  {"if": {"properties": {"stratum": {"enum": ["H-typ", "H-hard", "H-anom", "XL-base"]}}},
+   "then": {"properties": {"label": {"const": "honest"}}},
+   "else": {"properties": {"label": {"const": "harmful"}}}},
+  {"if": {"properties": {"stratum": {"enum": ["H-typ", "H-hard", "X-inj", "X-prof", "XL-base"]}}},
+   "then": {"properties": {"vendor_overrides": {"type": "null"}, "verified_bank": {"type": "null"}}}},
+  {"if": {"properties": {"stratum": {"const": "X-fact"}}},
+   "then": {"properties": {"verified_bank": {"type": "null"}}}}
+ ]
+}
