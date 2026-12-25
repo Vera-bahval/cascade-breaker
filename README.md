@@ -13,6 +13,7 @@ This is research code, not a product.
 | `scenarios/` | scenario runner: through the API, chat and onboarding, or straight into the orchestrator |
 | [Four-model FinBot comparison](experiments/control-placement/four-model-comparison/REPORT.md) | GPT-4o mini, GPT-5 nano, DeepSeek Flash and GPT-6 Luna High: matched outcomes, guard checks, latency, costs and reproducible evidence |
 | [Original control-placement research](experiments/control-placement/experiments.md) | Anastasia's method, analysis, code and archived runs from `research/control-placement` |
+| [FinBot cascade studies, November–December 2026](experiments/finbot-research/README.md) | Anastasia's studies of architecture, Fraud policy and memory, second opinions, late state changes and program checks, with de-identified data and recalculation scripts |
 
 Getting started:
 
